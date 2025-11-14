@@ -1,0 +1,182 @@
+--// DELTA 9-IN-1 HACKER PANEL
+--// LOCAL SCRIPT ONLY (StarterPlayerScripts)
+
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Player = game.Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui", Player:WaitForChild("PlayerGui"))
+gui.ResetOnSpawn = false
+
+-- PANEL
+local panel = Instance.new("Frame")
+panel.Size = UDim2.new(0, 330, 0, 450)
+panel.Position = UDim2.new(0.02, 0, 0.2, 0)
+panel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+panel.BorderSizePixel = 0
+panel.Visible = false
+panel.Parent = gui
+
+-- Title
+local title = Instance.new("TextLabel", panel)
+title.Size = UDim2.new(1,0,0,50)
+title.TextColor3 = Color3.fromRGB(0,255,0)
+title.BackgroundColor3 = Color3.fromRGB(20,20,20)
+title.Text = "DELTA Hacker Panel - 9 in 1"
+title.Font = Enum.Font.Code
+title.TextSize = 22
+
+-- Stats
+local statsLabel = Instance.new("TextLabel", panel)
+statsLabel.Size = UDim2.new(1,0,0,40)
+statsLabel.Position = UDim2.new(0,0,0,55)
+statsLabel.TextColor3 = Color3.fromRGB(0,255,0)
+statsLabel.BackgroundTransparency = 1
+statsLabel.Font = Enum.Font.Code
+statsLabel.TextSize = 18
+
+-- Fake Robux
+local robuxLabel = Instance.new("TextLabel", panel)
+robuxLabel.Size = UDim2.new(1,0,0,40)
+robuxLabel.Position = UDim2.new(0,0,0,95)
+robuxLabel.TextColor3 = Color3.fromRGB(255,255,0)
+robuxLabel.BackgroundTransparency = 1
+robuxLabel.Font = Enum.Font.Code
+robuxLabel.TextSize = 20
+robuxLabel.Text = "Robux: ∞ (FAKE)"
+
+-- Fake Chat Filter Toggle
+local filterBtn = Instance.new("TextButton", panel)
+filterBtn.Size = UDim2.new(1,-20,0,45)
+filterBtn.Position = UDim2.new(0,10,0,140)
+filterBtn.Text = "Disable Chat Filter: OFF (fake)"
+filterBtn.BackgroundColor3 = Color3.fromRGB(90,0,0)
+filterBtn.TextColor3 = Color3.fromRGB(255,255,255)
+filterBtn.Font = Enum.Font.Code
+filterBtn.TextSize = 18
+
+local filterEnabled = false
+filterBtn.MouseButton1Click:Connect(function()
+	filterEnabled = not filterEnabled
+	if filterEnabled then
+		filterBtn.Text = "Disable Chat Filter: ON (fake)"
+		filterBtn.BackgroundColor3 = Color3.fromRGB(0,120,0)
+	else
+		filterBtn.Text = "Disable Chat Filter: OFF (fake)"
+		filterBtn.BackgroundColor3 = Color3.fromRGB(90,0,0)
+	end
+end)
+
+-- CMD Output
+local cmdOutput = Instance.new("TextLabel", panel)
+cmdOutput.Size = UDim2.new(1,-20,0,40)
+cmdOutput.Position = UDim2.new(0,10,0,190)
+cmdOutput.BackgroundTransparency = 1
+cmdOutput.TextColor3 = Color3.fromRGB(0,255,255)
+cmdOutput.Font = Enum.Font.Code
+cmdOutput.TextSize = 18
+cmdOutput.Text = "CMD Output: (Idle)"
+
+-- File Creator Button
+local fileBtn = Instance.new("TextButton", panel)
+fileBtn.Size = UDim2.new(1,-20,0,45)
+fileBtn.Position = UDim2.new(0,10,0,240)
+fileBtn.Text = "Create Test File"
+fileBtn.BackgroundColor3 = Color3.fromRGB(0,60,140)
+fileBtn.TextColor3 = Color3.fromRGB(255,255,255)
+fileBtn.Font = Enum.Font.Code
+fileBtn.TextSize = 18
+
+local function fakeType(text)
+	cmdOutput.Text = "CMD Output: "
+	for i = 1, #text do
+		cmdOutput.Text = cmdOutput.Text .. text:sub(i,i)
+		task.wait(0.02)
+	end
+end
+
+fileBtn.MouseButton1Click:Connect(function()
+	fakeType("Creating test_file.txt ...")
+	task.wait(1)
+	fakeType("File successfully created! (FAKE)")
+end)
+
+-- CMD INPUT BOX
+local cmdBox = Instance.new("TextBox", panel)
+cmdBox.Size = UDim2.new(1,-20,0,40)
+cmdBox.Position = UDim2.new(0,10,0,300)
+cmdBox.BackgroundColor3 = Color3.fromRGB(20,20,20)
+cmdBox.TextColor3 = Color3.fromRGB(0,255,0)
+cmdBox.Font = Enum.Font.Code
+cmdBox.TextSize = 18
+cmdBox.PlaceholderText = "Enter CMD..."
+cmdBox.ClearTextOnFocus = false
+
+-- CMD Handler
+cmdBox.FocusLost:Connect(function(enter)
+	if not enter then return end
+
+	local cmd = cmdBox.Text:lower()
+	if cmd == "" then return end
+
+	-- /fly (fake)
+	if cmd == "/fly" then
+		fakeType("Fly Enabled (fake)")
+	end
+
+	-- /unfly (fake)
+	if cmd == "/unfly" then
+		fakeType("Fly Disabled (fake)")
+	end
+
+	-- /speed #
+	if cmd:sub(1,7) == "/speed " then
+		local num = tonumber(cmd:sub(8))
+		if num then
+			Player.Character.Humanoid.WalkSpeed = num
+			fakeType("WalkSpeed set to "..num.." (local)")
+		else
+			fakeType("Invalid speed number")
+		end
+	end
+
+	-- /jump #
+	if cmd:sub(1,6) == "/jump " then
+		local num = tonumber(cmd:sub(7))
+		if num then
+			Player.Character.Humanoid.JumpPower = num
+			fakeType("JumpPower set to "..num.." (local)")
+		else
+			fakeType("Invalid jump number")
+		end
+	end
+
+	-- /clear
+	if cmd == "/clear" then
+		cmdBox.Text = ""
+		fakeType("CMD Cleared")
+	end
+
+	-- Unknown command
+	if cmdOutput.Text == "CMD Output: (Idle)" then
+		fakeType("Unknown CMD: "..cmd)
+	end
+
+end)
+
+-- Toggle Key (K)
+UIS.InputBegan:Connect(function(key, gp)
+	if gp then return end
+	if key.KeyCode == Enum.KeyCode.K then
+		panel.Visible = not panel.Visible
+	end
+end)
+
+-- Update FPS + Ping
+RunService.RenderStepped:Connect(function()
+	local fps = math.floor(1 / RunService.Heartbeat:Wait())
+	local ping = Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
+	statsLabel.Text = "FPS: "..fps.." | Ping: "..math.floor(ping)
+end)
